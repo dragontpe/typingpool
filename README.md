@@ -1,0 +1,139 @@
+# TypingPool
+
+A digital typewriter for first drafts. No backspace police, no distractions, no cloud — just you, a sheet of A4, and the sound of mechanical keys from 1995.
+
+Built with **Tauri v2 + React + TypeScript + Web Audio API**. Sounds extracted from **TappyType 2.x** (Colin Klipsch, 1995). Font: **Special Elite** (Astigmatic, OFL).
+
+**[Download for macOS (Apple Silicon)](https://github.com/dragontpe/typingpool/releases/latest/download/TypingPool_0.1.0_aarch64.dmg)** · **[Download for macOS (Intel)](https://github.com/dragontpe/typingpool/releases/latest/download/TypingPool_0.1.0_x64.dmg)**
+
+![TypingPool](src-tauri/icons/icon.png)
+
+## What it is
+
+TypingPool is a single-purpose writing app modelled on a mechanical typewriter. You type, a key clacks, the bell rings near the right margin, the page rolls out when it's full, and your completed pages stack up behind you. Each writing session lives in the Pool; you can have as many as you like and return to any of them.
+
+It is not a word processor. It is a **first draft machine**. The constraints are the feature — you can backspace within the current page, but you can't cursor-navigate and you can't re-edit completed pages. Forward-only, like a real typewriter.
+
+When you're done, export the whole session to PDF.
+
+## Features
+
+- **Authentic 1995 keystroke audio** extracted straight from TappyType's Mac resource fork — 8 samples at 11 kHz, slightly crunchy, exactly as recorded 31 years ago
+- **Special Elite** typewriter font with the slightly uneven ink we're all here for
+- **A4 paper** with ruled lines, 75 columns × 55 rows per sheet
+- **Column-68 bell** — chime rings a few chars before the margin, just like a real platen
+- **Auto page-flip** — at row 56 the paper rolls out and joins your stack
+- **Multi-session Pool** — name each draft, return to any of them, delete when done
+- **PDF export** via `pdf-lib` with Special Elite embedded
+- **Autosave** every ~700ms while you type
+- **Volume + mute controls** — because sometimes you write at 2am
+
+## Tech Stack
+
+| Component | Technology |
+|-----------|-----------|
+| Framework | [Tauri v2](https://tauri.app/) |
+| Frontend | React 19 + TypeScript |
+| Build | Vite 7 |
+| Audio | Web Audio API with sampled WAVs |
+| PDF | [pdf-lib](https://pdf-lib.js.org/) + [@pdf-lib/fontkit](https://github.com/Hopding/fontkit) |
+| Storage | Tauri fs plugin (JSON session files in `$APPDATA`) |
+| Font | [Special Elite](https://fonts.google.com/specimen/Special+Elite) (Google Fonts, OFL) |
+| Source audio | [TappyType 2.x](https://macintoshgarden.org/apps/tappytype) by Colin Klipsch (1995) |
+
+## Controls
+
+| Key | Action |
+|-----|--------|
+| **Any letter/digit/symbol** | Type it — tap sound + cursor advances |
+| **Space** | Spacebar thunk |
+| **Enter** | Carriage return — clunk + new line |
+| **Backspace** | Erase (dink) — within current page only |
+| **Esc** | Save + return to the Pool |
+
+Arrow keys, cursor navigation, home/end, tab, and modifier key combos are intentionally disabled. This is a typewriter. Keep going.
+
+## Getting Started
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) 18+
+- [Rust](https://rustup.rs/) (for Tauri)
+
+### Install and Run
+
+```bash
+git clone https://github.com/dragontpe/typingpool.git
+cd typingpool
+npm install
+npm run tauri dev
+```
+
+### Build for Production
+
+Apple Silicon:
+```bash
+npm run tauri build -- --target aarch64-apple-darwin
+```
+
+Intel:
+```bash
+npm run tauri build -- --target x86_64-apple-darwin
+```
+
+Output: `src-tauri/target/<target>/release/bundle/dmg/TypingPool_0.1.0_*.dmg`
+
+## Project Structure
+
+```
+typingpool/
+├── src/
+│   ├── components/
+│   │   ├── Launcher.tsx         # Pool — session picker
+│   │   ├── Typewriter.tsx       # Typing view with keyboard handler
+│   │   ├── PageView.tsx         # Paper rendering + cursor
+│   │   ├── PageStackDrawer.tsx  # Completed pages drawer
+│   │   └── About.tsx
+│   ├── engine/
+│   │   └── typewriter.ts        # Text buffer, line wrap, page break, soft-mode editing
+│   ├── audio/
+│   │   └── typewriter.ts        # Web Audio sample playback with pitch variation
+│   ├── storage/
+│   │   └── sessions.ts          # JSON sessions in $APPDATA
+│   ├── export/
+│   │   └── pdf.ts               # A4 PDF export via pdf-lib
+│   ├── types.ts
+│   ├── App.tsx
+│   └── App.css                  # Desk aesthetic + paper + platen styling
+├── public/
+│   ├── fonts/
+│   │   └── SpecialElite-Regular.ttf
+│   └── sounds/                  # 8 TappyType samples (tap/space/return/dink/chime/ping/roll_up/roll_down)
+└── src-tauri/                   # Rust wrapper with fs + dialog plugins
+```
+
+## How the audio was extracted
+
+TappyType 2.x from Macintosh Garden ships as a StuffIt archive containing a classic Mac control panel (`cdev` / creator `TapT!`). All 8 keystroke sounds live as `'snd '` resources in the resource fork — an 8-bit mono 11 kHz Mac audio format dating back to the Mac Plus era.
+
+1. `unar Tappy-Type-2x.sit` — expand (resource fork preserved as `..namedfork/rsrc` on modern macOS)
+2. Use Python `rsrcfork` library to read the resource fork
+3. Parse each `'snd '` resource (mix of format 1 and format 2 Mac sound commands)
+4. Extract sampled sound header (sample rate + encoding + raw 8-bit samples)
+5. Wrap in WAV container at the original 11 kHz
+
+The samples are played verbatim — no remastering, no replacement. You are hearing the exact waveforms that shipped on Colin Klipsch's 1995 floppy.
+
+## Attribution
+
+**Sounds** © 1995 Colin Klipsch, distributed as freeware in TappyType 2.x. Preserved at [Macintosh Garden](https://macintoshgarden.org/apps/tappytype).
+
+**Font** — [Special Elite](https://fonts.google.com/specimen/Special+Elite) by Brian J. Bonislawsky / Astigmatic. Licensed under SIL Open Font License 1.1.
+
+**Inspiration** — [Hanx Writer](https://apps.apple.com/us/app/hanx-writer/id885697193) by Hitcents / Tom Hanks (iPad, 2014) for the "typewriter as focused writing app" concept.
+
+**Port + original code** by [dragontpe](https://github.com/dragontpe), 2026. MIT licensed for the port code; see [LICENSE](LICENSE).
+
+## License
+
+MIT — see [LICENSE](LICENSE).

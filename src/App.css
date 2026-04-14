@@ -1,0 +1,755 @@
+/* ============================================================
+   TypingPool — typewriter on a desk
+   ============================================================ */
+
+@font-face {
+  font-family: "SpecialElite";
+  src: url("/fonts/SpecialElite-Regular.ttf") format("truetype");
+  font-display: block;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* Desk / leather tones */
+  --desk-bg: #2b2320;
+  --desk-light: #3a2f2a;
+  --desk-shadow: rgba(0, 0, 0, 0.6);
+  --brass: #c8a661;
+  --brass-dark: #8a6b36;
+  --carriage-metal: #4a4a50;
+  --carriage-highlight: #6d6d75;
+  --platen-rubber: #1a1411;
+
+  /* Paper */
+  --paper-cream: #f5efdf;
+  --paper-cream-dark: #ebe0c4;
+  --paper-shadow: rgba(0, 0, 0, 0.35);
+
+  /* Ink */
+  --ink: #241e18;
+  --ink-faded: rgba(36, 30, 24, 0.72);
+  --pencil: #6b5d4a;
+
+  /* UI accent */
+  --accent: #d97a3f;
+  --accent-dark: #a85827;
+
+  font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  color: #eee;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--desk-bg);
+}
+
+.app {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(
+      ellipse at center top,
+      var(--desk-light) 0%,
+      var(--desk-bg) 70%
+    ),
+    var(--desk-bg);
+  background-blend-mode: overlay;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  background: #444;
+  border: 1px solid #666;
+  border-radius: 3px;
+  font-family: "SpecialElite", "Courier New", monospace;
+  font-size: 11px;
+  color: #eee;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+
+.btn-primary,
+.btn-ghost,
+.btn-link {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 4px;
+  transition: background 0.1s, color 0.1s;
+  letter-spacing: 0.02em;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset,
+    0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.btn-primary:hover {
+  background: var(--accent-dark);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #ccc;
+  border: 1px solid #555;
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.btn-ghost.off {
+  color: #888;
+  text-decoration: line-through;
+}
+
+.btn-link {
+  background: transparent;
+  color: var(--brass);
+  padding: 4px;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+}
+
+.btn-link:hover {
+  color: var(--accent);
+}
+
+/* ============================================================
+   Launcher — the Pool
+   ============================================================ */
+
+.launcher {
+  flex: 1;
+  overflow-y: auto;
+  padding: 48px 32px;
+}
+
+.launcher-inner {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.launcher-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.launcher-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--brass);
+}
+
+.brand-logo {
+  font-size: 32px;
+}
+
+.launcher-header h1 {
+  font-family: "SpecialElite", serif;
+  font-size: 42px;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+
+.launcher-tagline {
+  margin-top: 8px;
+  color: #b8a890;
+  font-style: italic;
+  font-size: 14px;
+}
+
+.launcher-new,
+.launcher-list {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+}
+
+.launcher-new h2,
+.launcher-list h2 {
+  font-family: "SpecialElite", serif;
+  font-weight: 400;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  color: var(--brass);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.launcher-list h2 .count {
+  color: #888;
+  font-size: 13px;
+  font-family: inherit;
+  letter-spacing: 0;
+}
+
+.launcher-new form {
+  display: flex;
+  gap: 10px;
+}
+
+.launcher-new input {
+  flex: 1;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+
+.launcher-new input:focus {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.launcher-new input::placeholder {
+  color: #888;
+  font-style: italic;
+}
+
+.empty {
+  color: #888;
+  font-style: italic;
+  padding: 16px 0;
+  text-align: center;
+}
+
+.session-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.session-row {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.session-open {
+  flex: 1;
+  background: transparent;
+  border: 1px solid transparent;
+  color: inherit;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: background 0.1s;
+}
+
+.session-open:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.session-name {
+  font-size: 15px;
+  color: #fff;
+}
+
+.session-meta {
+  font-size: 11px;
+  color: #999;
+  font-family: "SpecialElite", monospace;
+  letter-spacing: 0.02em;
+}
+
+.session-delete {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #666;
+  font-size: 20px;
+  width: 30px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.1s;
+}
+
+.session-delete:hover {
+  background: rgba(200, 50, 50, 0.2);
+  color: #f88;
+}
+
+.launcher-footer {
+  margin-top: 32px;
+  text-align: center;
+  font-size: 12px;
+}
+
+/* ============================================================
+   Typewriter view
+   ============================================================ */
+
+.typewriter {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.typewriter-loading {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #888;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: rgba(0, 0, 0, 0.3);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.4);
+  flex-shrink: 0;
+}
+
+.session-title {
+  flex: 1;
+  font-family: "SpecialElite", serif;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: var(--brass);
+  padding: 0 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top-bar-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.volume-slider {
+  width: 80px;
+  accent-color: var(--accent);
+}
+
+/* Stage — the carriage + paper area */
+.stage-wrap {
+  flex: 1;
+  position: relative;
+  overflow-y: auto;
+  display: flex;
+  justify-content: center;
+  padding: 20px 20px 40px;
+}
+
+.carriage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 720px;
+  width: 100%;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.carriage.page-flip {
+  animation: page-flip 0.9s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+@keyframes page-flip {
+  0% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-30px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* Platen — the rubber roller at top of paper */
+.platen {
+  width: 95%;
+  height: 18px;
+  background: linear-gradient(
+    to bottom,
+    var(--carriage-metal) 0%,
+    #3a3a3e 40%,
+    var(--platen-rubber) 45%,
+    var(--platen-rubber) 85%,
+    #2a2426 90%,
+    var(--carriage-metal) 100%
+  );
+  border-radius: 10px 10px 4px 4px;
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 var(--carriage-highlight),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.5);
+  position: relative;
+  z-index: 2;
+  margin-bottom: -2px;
+}
+
+.platen-rod {
+  position: absolute;
+  top: 50%;
+  left: -10px;
+  right: -10px;
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    var(--brass-dark) 5%,
+    var(--brass) 50%,
+    var(--brass-dark) 95%,
+    transparent 100%
+  );
+  transform: translateY(-50%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* Paper */
+.paper {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  /* A4 aspect ratio approximately */
+  aspect-ratio: 210 / 297;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 27px,
+      rgba(100, 80, 60, 0.04) 27px,
+      rgba(100, 80, 60, 0.04) 28px
+    ),
+    var(--paper-cream);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(0, 0, 0, 0.1);
+  padding: 60px 56px 50px;
+  font-family: "SpecialElite", "Courier New", monospace;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--ink);
+  overflow: hidden;
+  border-radius: 2px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.paper::before {
+  /* Subtle paper grain / micro-texture */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    rgba(0, 0, 0, 0.015) 1px,
+    transparent 1px
+  );
+  background-size: 3px 3px;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.paper-completed {
+  background:
+    linear-gradient(
+      to bottom,
+      var(--paper-cream) 0%,
+      var(--paper-cream-dark) 100%
+    );
+}
+
+.paper-inner {
+  white-space: pre;
+  font-variant-ligatures: none;
+  letter-spacing: 0.01em;
+}
+
+.paper-row {
+  min-height: 24px;
+  white-space: pre;
+}
+
+.paper-text {
+  display: inline;
+}
+
+.paper-pagenum {
+  position: absolute;
+  bottom: 14px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--pencil);
+  font-family: "SpecialElite", monospace;
+}
+
+/* Cursor — blinking ink bar */
+.cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1em;
+  background: var(--ink);
+  margin: 0 0 -2px 0;
+  vertical-align: text-bottom;
+  animation: cursor-blink 0.9s steps(2) infinite;
+}
+
+@keyframes cursor-blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  51%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Status bar */
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 16px;
+  font-family: "SpecialElite", monospace;
+  font-size: 11px;
+  color: #888;
+  background: rgba(0, 0, 0, 0.3);
+  border-top: 1px solid rgba(0, 0, 0, 0.4);
+  flex-shrink: 0;
+  letter-spacing: 0.02em;
+}
+
+/* ============================================================
+   Stack drawer — completed pages pile
+   ============================================================ */
+
+.stack-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 340px;
+  background: rgba(20, 15, 12, 0.96);
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.5);
+  animation: drawer-slide 0.25s ease-out;
+}
+
+@keyframes drawer-slide {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.stack-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.stack-header h3 {
+  font-family: "SpecialElite", serif;
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--brass);
+  text-transform: uppercase;
+}
+
+.stack-empty {
+  padding: 24px;
+  color: #888;
+  font-style: italic;
+  text-align: center;
+  font-size: 13px;
+}
+
+.stack-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stack-page {
+  position: relative;
+  transform: scale(0.45);
+  transform-origin: top center;
+  margin-bottom: -340px;
+  cursor: pointer;
+  transition: transform 0.2s, margin 0.2s;
+}
+
+.stack-page:hover {
+  transform: scale(0.5);
+}
+
+.stack-page.focused {
+  transform: scale(0.9);
+  margin-bottom: 0;
+  z-index: 100 !important;
+}
+
+.stack-page:last-child {
+  margin-bottom: 0;
+}
+
+.stack-page-label {
+  position: absolute;
+  top: -14px;
+  left: 8px;
+  background: var(--brass);
+  color: #1a1411;
+  padding: 2px 8px;
+  font-family: "SpecialElite", monospace;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  border-radius: 2px;
+  z-index: 2;
+}
+
+/* ============================================================
+   About panel
+   ============================================================ */
+
+.about-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 40px 32px;
+}
+
+.about-inner {
+  max-width: 640px;
+  margin: 0 auto;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.about-inner h1 {
+  font-family: "SpecialElite", serif;
+  font-size: 36px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--brass);
+  text-align: center;
+}
+
+.about-tag {
+  text-align: center;
+  font-style: italic;
+  color: #b8a890;
+  margin-top: 4px;
+  margin-bottom: 32px;
+}
+
+.about-panel section {
+  margin-bottom: 28px;
+}
+
+.about-panel h3 {
+  font-family: "SpecialElite", serif;
+  font-weight: 400;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: var(--brass);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.about-panel p {
+  color: #ccc;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.about-panel ul {
+  margin-left: 20px;
+  color: #ccc;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.about-panel a {
+  color: var(--brass);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+}
+
+.about-panel a:hover {
+  color: var(--accent);
+}
+
+.about-credits {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 20px;
+  color: #999;
+}
+
+.small {
+  font-size: 11px !important;
+  color: #888 !important;
+}
+
+.about-footer {
+  margin-top: 24px;
+  text-align: center;
+}
