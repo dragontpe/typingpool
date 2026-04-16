@@ -1,5 +1,5 @@
-import type { Page, Cursor, PaperStockId } from "../types";
-import { ROWS, PAPER_STOCKS } from "../types";
+import type { Page, Cursor, PaperStockId, LineSpacing } from "../types";
+import { PAPER_STOCKS, rowsFor } from "../types";
 
 type Props = {
   page: Page;
@@ -7,20 +7,37 @@ type Props = {
   pageNumber?: number;
   isCompleted?: boolean;
   paperStock?: PaperStockId;
+  lineSpacing?: LineSpacing;
 };
 
-export function PageView({ page, cursor, pageNumber, isCompleted, paperStock }: Props) {
+const BASE_ROW_HEIGHT = 24;
+
+export function PageView({
+  page,
+  cursor,
+  pageNumber,
+  isCompleted,
+  paperStock,
+  lineSpacing,
+}: Props) {
+  const spacing = lineSpacing ?? 1;
+  const effectiveRows = rowsFor(spacing);
+
   const rows: string[] = [];
   const colorRows: string[] = [];
-  for (let i = 0; i < ROWS; i++) {
+  for (let i = 0; i < effectiveRows; i++) {
     rows.push(page.rows[i] ?? "");
     colorRows.push(page.colorRows?.[i] ?? "");
   }
 
   const stock = PAPER_STOCKS.find((s) => s.id === paperStock) ?? PAPER_STOCKS[0];
-  const paperStyle: React.CSSProperties = stock.file
-    ? { backgroundImage: `url(/paper/${stock.file})`, backgroundSize: "cover" }
-    : {};
+  const rowHeightPx = BASE_ROW_HEIGHT * spacing;
+  const paperStyle: React.CSSProperties = {
+    ["--row-height" as string]: `${rowHeightPx}px`,
+    ...(stock.file
+      ? { backgroundImage: `url(/paper/${stock.file})`, backgroundSize: "cover" }
+      : {}),
+  };
 
   return (
     <div
@@ -121,7 +138,6 @@ function renderRow(
   });
 
   if (!inserted) {
-    // Cursor past end of text
     out.push(<span key="cur-tail" className="cursor" aria-hidden="true" />);
     out.push("\u00A0");
   }

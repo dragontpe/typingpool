@@ -4,6 +4,13 @@ export const BELL_COL = 67;
 
 export type RibbonColor = "black" | "red";
 
+export type LineSpacing = 1 | 1.5 | 2;
+export const LINE_SPACINGS: LineSpacing[] = [1, 1.5, 2];
+
+export function rowsFor(spacing: LineSpacing = 1): number {
+  return Math.floor(ROWS / spacing);
+}
+
 export const PAPER_STOCKS = [
   { id: "plain", label: "Plain", file: null, swatch: "#f5efdf" },
   { id: "white", label: "White", file: "white.jpg", swatch: "#e8e6e0" },
@@ -45,6 +52,8 @@ export type Session = {
   ribbonColor?: RibbonColor;
   // Paper texture. Missing = "plain" for back-compat.
   paperStock?: PaperStockId;
+  // Line spacing lever (1 / 1.5 / 2). Missing = 1 for back-compat.
+  lineSpacing?: LineSpacing;
 };
 
 export type View =

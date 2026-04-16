@@ -104,5 +104,6 @@ export function newSession(name: string): Session {
     cursor: { row: 0, col: 0 },
     ribbonColor: "black",
     paperStock: "plain",
+    lineSpacing: 1,
   };
 }

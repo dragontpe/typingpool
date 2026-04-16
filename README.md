@@ -4,7 +4,7 @@ A digital typewriter for first drafts. No backspace police, no distractions, no 
 
 Built with **Tauri v2 + React + TypeScript + Web Audio API**. Sounds extracted from **TappyType 2.x** (Colin Klipsch, 1995). Font: **Special Elite** (Astigmatic, OFL).
 
-**[Download for macOS (Apple Silicon)](https://github.com/dragontpe/typingpool/releases/latest/download/TypingPool_0.2.0_aarch64.dmg)** | **[Download for macOS (Intel)](https://github.com/dragontpe/typingpool/releases/latest/download/TypingPool_0.2.0_x64.dmg)**
+**[Download for macOS (Apple Silicon)](https://github.com/dragontpe/typingpool/releases/latest/download/TypingPool_0.2.1_aarch64.dmg)** | **[Download for macOS (Intel)](https://github.com/dragontpe/typingpool/releases/latest/download/TypingPool_0.2.1_x64.dmg)**
 
 ![TypingPool](public/splash.png)
 
@@ -24,12 +24,13 @@ When you're done, export the whole session to PDF.
 - **Column-68 bell** — chime rings a few chars before the margin, just like a real platen
 - **Auto page-flip** — at row 56 the paper rolls out and joins your stack
 - **Black / Red ribbon toggle** — switch ink color mid-draft, just like flipping the lever on a real typewriter. Per-character color is preserved
+- **Line spacing lever** — 1, 1.5, or 2 — scales both the visual line height and rows-per-page, just like a real platen knob
 - **10 paper stocks** — plain, white, off-white, beige, yellow, orange, red, purple, blue, green, gray. Textures show on screen and embed in PDF exports
 - **Multi-session Pool** — name each draft, return to any of them, delete when done
 - **PDF export** via `pdf-lib` with Special Elite embedded, ribbon colors preserved, paper texture as full-bleed background
 - **Autosave** every ~700ms with visible "Saved" timestamp, plus a manual save button
 - **Volume + mute controls** — because sometimes you write at 2am
-- **Splash screen** — vintage typing pool photograph on launch
+- **Splash screen** — vintage typing pool photograph on launch, dismissable by any key or click
 - **Accessible** — focus-visible rings, ARIA labels, reduced-motion support, 4.5:1+ contrast throughout
 - **Saves to Documents** — drafts live in `~/Documents/TypingPool Documents/` as readable JSON
 
@@ -86,7 +87,7 @@ Intel:
 npm run tauri build -- --target x86_64-apple-darwin
 ```
 
-Output: `src-tauri/target/<target>/release/bundle/dmg/TypingPool_0.2.0_*.dmg`
+Output: `src-tauri/target/<target>/release/bundle/dmg/TypingPool_0.2.1_*.dmg`
 
 ## Project Structure
 

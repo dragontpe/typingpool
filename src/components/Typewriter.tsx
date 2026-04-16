@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import type { Session, RibbonColor, PaperStockId } from "../types";
-import { COLS, ROWS, PAPER_STOCKS } from "../types";
+import type { Session, RibbonColor, PaperStockId, LineSpacing } from "../types";
+import { COLS, PAPER_STOCKS, LINE_SPACINGS, rowsFor } from "../types";
 import {
   insertChar,
   newLine,
@@ -186,6 +186,37 @@ function PaperPicker({
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function LineSpacingToggle({
+  spacing,
+  onChange,
+}: {
+  spacing: LineSpacing;
+  onChange: (s: LineSpacing) => void;
+}) {
+  return (
+    <div
+      className="spacing-toggle"
+      role="group"
+      aria-label="Line spacing"
+      title={`Line spacing: ${spacing === 1 ? "single" : spacing === 1.5 ? "one-and-a-half" : "double"}`}
+    >
+      {LINE_SPACINGS.map((s) => (
+        <button
+          key={s}
+          type="button"
+          className={`spacing-option ${spacing === s ? "active" : ""}`}
+          onClick={() => onChange(s)}
+          aria-pressed={spacing === s}
+          aria-label={`Line spacing ${s}`}
+          title={`Line spacing ${s}`}
+        >
+          {s === 1.5 ? "1½" : s}
+        </button>
+      ))}
     </div>
   );
 }
@@ -379,7 +410,11 @@ export function Typewriter({ sessionId, onExit }: Props) {
         e.preventDefault();
         setSession((prev) => {
           if (!prev) return prev;
-          const r = newLine(prev.currentPage, prev.cursor);
+          const r = newLine(
+            prev.currentPage,
+            prev.cursor,
+            rowsFor(prev.lineSpacing ?? 1)
+          );
           return applyResult(r, prev);
         });
         return;
@@ -394,7 +429,8 @@ export function Typewriter({ sessionId, onExit }: Props) {
             prev.currentPage,
             prev.cursor,
             e.key,
-            prev.ribbonColor ?? "black"
+            prev.ribbonColor ?? "black",
+            rowsFor(prev.lineSpacing ?? 1)
           );
           return applyResult(r, prev);
         });
@@ -447,6 +483,8 @@ export function Typewriter({ sessionId, onExit }: Props) {
     session.completedPages.reduce((n, p) => n + countWords(p), 0) +
     countWords(session.currentPage);
   const pageNumber = session.completedPages.length + 1;
+  const lineSpacing: LineSpacing = session.lineSpacing ?? 1;
+  const rowsPerPage = rowsFor(lineSpacing);
 
   return (
     <div className="typewriter">
@@ -455,34 +493,36 @@ export function Typewriter({ sessionId, onExit }: Props) {
           ‹ Pool
         </button>
         <div className="session-title" title={session.name}>{session.name}</div>
-        <div
-          className={`saved-indicator ${savedFlash ? "visible" : ""}`}
-          aria-live="polite"
-        >
-          {savedAt ? `Saved · ${formatSavedTime(savedAt)}` : ""}
-        </div>
+        {savedAt !== null && (
+          <div
+            className={`saved-indicator ${savedFlash ? "visible" : ""}`}
+            aria-live="polite"
+          >
+            Saved · {formatSavedTime(savedAt)}
+          </div>
+        )}
         <div className="top-bar-tools">
           <button
-            className="btn-ghost"
+            className="icon-btn stack-btn"
             onClick={() => setShowStack((v) => !v)}
-            title={showStack ? "Hide stack" : "Show stack"}
-            aria-label={showStack ? "Hide stack" : "Show stack"}
+            title={`${showStack ? "Hide" : "Show"} stack (${session.completedPages.length} completed page${session.completedPages.length === 1 ? "" : "s"})`}
+            aria-label={`${showStack ? "Hide" : "Show"} stack`}
+            aria-pressed={showStack}
           >
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <StackIcon />
-              Stack ({session.completedPages.length})
-            </span>
+            <StackIcon />
+            {session.completedPages.length > 0 && (
+              <span className="stack-count" aria-hidden="true">
+                {session.completedPages.length}
+              </span>
+            )}
           </button>
           <button
-            className="btn-ghost"
+            className="icon-btn"
             onClick={() => exportSessionToPdf(session)}
             title="Export to PDF"
             aria-label="Export to PDF"
           >
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <PdfIcon />
-              PDF
-            </span>
+            <PdfIcon />
           </button>
           <button
             className="icon-btn"
@@ -498,11 +538,18 @@ export function Typewriter({ sessionId, onExit }: Props) {
               setSession((prev) => (prev ? { ...prev, ribbonColor: c } : prev))
             }
           />
+          <LineSpacingToggle
+            spacing={lineSpacing}
+            onChange={(s) =>
+              setSession((prev) => (prev ? { ...prev, lineSpacing: s } : prev))
+            }
+          />
           <PaperPicker
             current={session.paperStock ?? "plain"}
-            onChange={(id) =>
-              setSession((prev) => (prev ? { ...prev, paperStock: id } : prev))
-            }
+            onChange={(id) => {
+              setSession((prev) => (prev ? { ...prev, paperStock: id } : prev));
+              setShowPaperPicker(false);
+            }}
             open={showPaperPicker}
             onToggle={() => {
               setShowPaperPicker((v) => !v);
@@ -544,7 +591,10 @@ export function Typewriter({ sessionId, onExit }: Props) {
           >
             <button
               className="icon-btn"
-              onClick={() => setShowShortcuts((v) => !v)}
+              onClick={() => {
+                setShowShortcuts((v) => !v);
+                setShowPaperPicker(false);
+              }}
               title="Keyboard shortcuts"
               aria-label="Keyboard shortcuts"
               aria-expanded={showShortcuts}
@@ -581,6 +631,7 @@ export function Typewriter({ sessionId, onExit }: Props) {
             cursor={session.cursor}
             pageNumber={pageNumber}
             paperStock={session.paperStock}
+            lineSpacing={lineSpacing}
           />
         </div>
 
@@ -589,13 +640,14 @@ export function Typewriter({ sessionId, onExit }: Props) {
             pages={session.completedPages}
             onClose={() => setShowStack(false)}
             paperStock={session.paperStock}
+            lineSpacing={lineSpacing}
           />
         )}
       </div>
 
       <div className="status-bar">
         <span>
-          Page {pageNumber} · Line {session.cursor.row + 1}/{ROWS} · Col{" "}
+          Page {pageNumber} · Line {session.cursor.row + 1}/{rowsPerPage} · Col{" "}
           {session.cursor.col + 1}/{COLS}
         </span>
         <span>{wc} {wc === 1 ? "word" : "words"}</span>

@@ -11,18 +11,35 @@ export default function App() {
   const [splashFade, setSplashFade] = useState(false);
 
   useEffect(() => {
-    const fadeTimer = setTimeout(() => setSplashFade(true), 2000);
-    const hideTimer = setTimeout(() => setSplash(false), 2600);
+    if (!splash) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fadeDelay = reduce ? 800 : 1800;
+    const hideDelay = reduce ? 850 : 2400;
+    const fadeTimer = setTimeout(() => setSplashFade(true), fadeDelay);
+    const hideTimer = setTimeout(() => setSplash(false), hideDelay);
+    const dismiss = () => {
+      setSplashFade(true);
+      setTimeout(() => setSplash(false), 300);
+    };
+    window.addEventListener("keydown", dismiss);
+    window.addEventListener("mousedown", dismiss);
     return () => {
       clearTimeout(fadeTimer);
       clearTimeout(hideTimer);
+      window.removeEventListener("keydown", dismiss);
+      window.removeEventListener("mousedown", dismiss);
     };
-  }, []);
+  }, [splash]);
 
   if (splash) {
     return (
-      <div className={`splash ${splashFade ? "splash-fade" : ""}`}>
+      <div
+        className={`splash ${splashFade ? "splash-fade" : ""}`}
+        role="img"
+        aria-label="TypingPool — a typing pool from the 1950s"
+      >
         <img src="/splash.png" alt="" className="splash-img" />
+        <div className="splash-hint">Press any key</div>
       </div>
     );
   }

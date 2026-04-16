@@ -47,7 +47,8 @@ export function insertChar(
   page: Page,
   cursor: Cursor,
   ch: string,
-  color: RibbonColor = "black"
+  color: RibbonColor = "black",
+  rowsPerPage: number = ROWS
 ): AdvanceResult {
   const events: AdvanceEvent[] = [];
   const rows = page.rows.slice();
@@ -84,7 +85,7 @@ export function insertChar(
   else events.unshift({ kind: "tap" });
 
   // Check for page complete
-  if (row >= ROWS) {
+  if (row >= rowsPerPage) {
     events.push({ kind: "page-complete" });
     const completedPage: Page = { rows, colorRows };
     const newPage = emptyPage();
@@ -104,7 +105,11 @@ export function insertChar(
   };
 }
 
-export function newLine(page: Page, cursor: Cursor): AdvanceResult {
+export function newLine(
+  page: Page,
+  cursor: Cursor,
+  rowsPerPage: number = ROWS
+): AdvanceResult {
   const events: AdvanceEvent[] = [{ kind: "return" }];
   const rows = page.rows.slice();
   const colorRows = ensureColorRows(page);
@@ -113,10 +118,10 @@ export function newLine(page: Page, cursor: Cursor): AdvanceResult {
   row += 1;
 
   // Ensure rows exist in both buffers
-  while (rows.length <= row && row < ROWS) rows.push("");
-  while (colorRows.length <= row && row < ROWS) colorRows.push("");
+  while (rows.length <= row && row < rowsPerPage) rows.push("");
+  while (colorRows.length <= row && row < rowsPerPage) colorRows.push("");
 
-  if (row >= ROWS) {
+  if (row >= rowsPerPage) {
     events.push({ kind: "page-complete" });
     const completedPage: Page = { rows, colorRows };
     const newPage = emptyPage();

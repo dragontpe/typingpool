@@ -85,6 +85,34 @@ body {
   object-fit: contain;
 }
 
+.splash-hint {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "SpecialElite", serif;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+  animation: splash-hint-pulse 2s ease-in-out infinite;
+}
+
+@keyframes splash-hint-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-hint {
+    animation: none !important;
+    opacity: 0.6;
+  }
+  .splash {
+    transition-duration: 0.15s !important;
+  }
+}
+
 /* ============================================================
    App shell
    ============================================================ */
@@ -631,7 +659,8 @@ kbd {
 }
 
 .paper-row {
-  min-height: 24px;
+  min-height: var(--row-height, 24px);
+  line-height: var(--row-height, 24px);
   white-space: pre;
 }
 
@@ -923,6 +952,32 @@ kbd {
   border-color: #3a3a3a;
 }
 
+.icon-btn.stack-btn {
+  position: relative;
+}
+
+.stack-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--brass);
+  color: #1a1411;
+  font-family: "SpecialElite", monospace;
+  font-size: 10px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
 /* ============================================================
    Saved indicator
    ============================================================ */
@@ -990,6 +1045,53 @@ kbd {
 
 .shortcuts-panel dd {
   color: #ccc;
+}
+
+/* ============================================================
+   Line spacing toggle — 1 / 1.5 / 2
+   ============================================================ */
+
+.spacing-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+  gap: 2px;
+}
+
+.spacing-option {
+  background: transparent;
+  border: none;
+  color: #aaa;
+  font-family: "SpecialElite", monospace;
+  font-size: 12px;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+  letter-spacing: 0.02em;
+}
+
+.spacing-option:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #eee;
+}
+
+.spacing-option.active {
+  background: var(--brass);
+  color: #1a1411;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.spacing-option:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
 }
 
 /* ============================================================

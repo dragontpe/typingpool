@@ -54,7 +54,8 @@ export async function exportSessionToPdf(session: Session): Promise<void> {
   const fontSize = availableWidth / COLS / 0.6; // approximate Special Elite width ratio
   // Special Elite at typical settings ~14pt fits nicely; clamp
   const effectiveFontSize = Math.min(14, Math.max(10, fontSize));
-  const lineHeight = effectiveFontSize * 1.5;
+  const spacing = session.lineSpacing ?? 1;
+  const lineHeight = effectiveFontSize * 1.5 * spacing;
 
   const INK_BLACK = rgb(0.15, 0.12, 0.1);
   const INK_RED = rgb(0.56, 0.16, 0.15);
