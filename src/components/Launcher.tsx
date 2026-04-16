@@ -29,10 +29,66 @@ function formatDate(ts: number): string {
   });
 }
 
+function BrandLogo() {
+  return (
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect
+        x="6"
+        y="22"
+        width="52"
+        height="30"
+        rx="3"
+        fill="currentColor"
+        opacity="0.15"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <rect
+        x="14"
+        y="10"
+        width="36"
+        height="16"
+        rx="2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <circle cx="16" cy="40" r="2.5" fill="currentColor" />
+      <circle cx="24" cy="40" r="2.5" fill="currentColor" />
+      <circle cx="32" cy="40" r="2.5" fill="currentColor" />
+      <circle cx="40" cy="40" r="2.5" fill="currentColor" />
+      <circle cx="48" cy="40" r="2.5" fill="currentColor" />
+      <rect
+        x="18"
+        y="46"
+        width="28"
+        height="4"
+        rx="1.5"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+function TrashIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M4 7h16M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2m1 0v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V7h10ZM10 11v6M14 11v6"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function Launcher({ onOpen, onAbout }: Props) {
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
   const [newName, setNewName] = useState("");
   const [loading, setLoading] = useState(true);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
 
   async function refresh() {
     const s = await listSessions();
@@ -51,9 +107,9 @@ export function Launcher({ onOpen, onAbout }: Props) {
     onOpen(s.id);
   }
 
-  async function handleDelete(id: string, name: string) {
-    if (!confirm(`Permanently delete "${name}"? This cannot be undone.`)) return;
+  async function handleDelete(id: string) {
     await deleteSession(id);
+    setConfirmId(null);
     await refresh();
   }
 
@@ -62,7 +118,9 @@ export function Launcher({ onOpen, onAbout }: Props) {
       <div className="launcher-inner">
         <header className="launcher-header">
           <div className="launcher-brand">
-            <span className="brand-logo">⌨</span>
+            <span className="brand-logo" aria-hidden="true">
+              <BrandLogo />
+            </span>
             <h1>TypingPool</h1>
           </div>
           <p className="launcher-tagline">
@@ -86,6 +144,7 @@ export function Launcher({ onOpen, onAbout }: Props) {
               placeholder="Name your draft…"
               maxLength={60}
               autoFocus
+              aria-label="Draft name"
             />
             <button type="submit" className="btn-primary">
               Load paper ⏎
@@ -114,14 +173,33 @@ export function Launcher({ onOpen, onAbout }: Props) {
                       {formatDate(s.updatedAt)}
                     </span>
                   </button>
-                  <button
-                    className="session-delete"
-                    onClick={() => handleDelete(s.id, s.name)}
-                    title="Delete draft"
-                    aria-label={`Delete ${s.name}`}
-                  >
-                    ×
-                  </button>
+                  {confirmId === s.id ? (
+                    <div className="session-confirm" role="group" aria-label={`Confirm delete ${s.name}`}>
+                      <span className="session-confirm-label">Delete?</span>
+                      <button
+                        className="session-confirm-yes"
+                        onClick={() => handleDelete(s.id)}
+                        autoFocus
+                      >
+                        Yes
+                      </button>
+                      <button
+                        className="session-confirm-no"
+                        onClick={() => setConfirmId(null)}
+                      >
+                        No
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      className="session-delete"
+                      onClick={() => setConfirmId(s.id)}
+                      title="Delete draft"
+                      aria-label={`Delete ${s.name}`}
+                    >
+                      <TrashIcon />
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>

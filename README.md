@@ -4,9 +4,9 @@ A digital typewriter for first drafts. No backspace police, no distractions, no 
 
 Built with **Tauri v2 + React + TypeScript + Web Audio API**. Sounds extracted from **TappyType 2.x** (Colin Klipsch, 1995). Font: **Special Elite** (Astigmatic, OFL).
 
-**[Download for macOS (Apple Silicon)](https://github.com/dragontpe/typingpool/releases/latest/download/TypingPool_0.1.0_aarch64.dmg)** · **[Download for macOS (Intel)](https://github.com/dragontpe/typingpool/releases/latest/download/TypingPool_0.1.0_x64.dmg)**
+**[Download for macOS (Apple Silicon)](https://github.com/dragontpe/typingpool/releases/latest/download/TypingPool_0.2.0_aarch64.dmg)** | **[Download for macOS (Intel)](https://github.com/dragontpe/typingpool/releases/latest/download/TypingPool_0.2.0_x64.dmg)**
 
-![TypingPool](src-tauri/icons/icon.png)
+![TypingPool](public/splash.png)
 
 ## What it is
 
@@ -20,26 +20,18 @@ When you're done, export the whole session to PDF.
 
 - **Authentic 1995 keystroke audio** extracted straight from TappyType's Mac resource fork — 8 samples at 11 kHz, slightly crunchy, exactly as recorded 31 years ago
 - **Special Elite** typewriter font with the slightly uneven ink we're all here for
-- **A4 paper** with ruled lines, 75 columns × 55 rows per sheet
+- **A4 paper** with ruled lines, 75 columns x 55 rows per sheet
 - **Column-68 bell** — chime rings a few chars before the margin, just like a real platen
 - **Auto page-flip** — at row 56 the paper rolls out and joins your stack
+- **Black / Red ribbon toggle** — switch ink color mid-draft, just like flipping the lever on a real typewriter. Per-character color is preserved
+- **10 paper stocks** — plain, white, off-white, beige, yellow, orange, red, purple, blue, green, gray. Textures show on screen and embed in PDF exports
 - **Multi-session Pool** — name each draft, return to any of them, delete when done
-- **PDF export** via `pdf-lib` with Special Elite embedded
-- **Autosave** every ~700ms while you type
+- **PDF export** via `pdf-lib` with Special Elite embedded, ribbon colors preserved, paper texture as full-bleed background
+- **Autosave** every ~700ms with visible "Saved" timestamp, plus a manual save button
 - **Volume + mute controls** — because sometimes you write at 2am
-
-## Tech Stack
-
-| Component | Technology |
-|-----------|-----------|
-| Framework | [Tauri v2](https://tauri.app/) |
-| Frontend | React 19 + TypeScript |
-| Build | Vite 7 |
-| Audio | Web Audio API with sampled WAVs |
-| PDF | [pdf-lib](https://pdf-lib.js.org/) + [@pdf-lib/fontkit](https://github.com/Hopding/fontkit) |
-| Storage | Tauri fs plugin (JSON session files in `$APPDATA`) |
-| Font | [Special Elite](https://fonts.google.com/specimen/Special+Elite) (Google Fonts, OFL) |
-| Source audio | [TappyType 2.x](https://macintoshgarden.org/apps/tappytype) by Colin Klipsch (1995) |
+- **Splash screen** — vintage typing pool photograph on launch
+- **Accessible** — focus-visible rings, ARIA labels, reduced-motion support, 4.5:1+ contrast throughout
+- **Saves to Documents** — drafts live in `~/Documents/TypingPool Documents/` as readable JSON
 
 ## Controls
 
@@ -53,6 +45,19 @@ When you're done, export the whole session to PDF.
 
 Arrow keys, cursor navigation, home/end, tab, and modifier key combos are intentionally disabled. This is a typewriter. Keep going.
 
+## Tech Stack
+
+| Component | Technology |
+|-----------|-----------|
+| Framework | [Tauri v2](https://tauri.app/) |
+| Frontend | React 19 + TypeScript |
+| Build | Vite 7 |
+| Audio | Web Audio API with sampled WAVs |
+| PDF | [pdf-lib](https://pdf-lib.js.org/) + [@pdf-lib/fontkit](https://github.com/Hopding/fontkit) |
+| Storage | Tauri fs plugin (`~/Documents/TypingPool Documents/`) |
+| Font | [Special Elite](https://fonts.google.com/specimen/Special+Elite) (Google Fonts, OFL) |
+| Source audio | [TappyType 2.x](https://macintoshgarden.org/apps/tappytype) by Colin Klipsch (1995) |
+
 ## Getting Started
 
 ### Prerequisites
@@ -64,7 +69,7 @@ Arrow keys, cursor navigation, home/end, tab, and modifier key combos are intent
 
 ```bash
 git clone https://github.com/dragontpe/typingpool.git
-cd typingpool
+cd typingpool/app
 npm install
 npm run tauri dev
 ```
@@ -81,34 +86,36 @@ Intel:
 npm run tauri build -- --target x86_64-apple-darwin
 ```
 
-Output: `src-tauri/target/<target>/release/bundle/dmg/TypingPool_0.1.0_*.dmg`
+Output: `src-tauri/target/<target>/release/bundle/dmg/TypingPool_0.2.0_*.dmg`
 
 ## Project Structure
 
 ```
-typingpool/
+app/
 ├── src/
 │   ├── components/
 │   │   ├── Launcher.tsx         # Pool — session picker
-│   │   ├── Typewriter.tsx       # Typing view with keyboard handler
-│   │   ├── PageView.tsx         # Paper rendering + cursor
+│   │   ├── Typewriter.tsx       # Typing view, ribbon toggle, paper picker, shortcuts
+│   │   ├── PageView.tsx         # Paper rendering + cursor + per-char color
 │   │   ├── PageStackDrawer.tsx  # Completed pages drawer
 │   │   └── About.tsx
 │   ├── engine/
-│   │   └── typewriter.ts        # Text buffer, line wrap, page break, soft-mode editing
+│   │   └── typewriter.ts        # Text buffer + parallel color buffer, line wrap, page break
 │   ├── audio/
 │   │   └── typewriter.ts        # Web Audio sample playback with pitch variation
 │   ├── storage/
-│   │   └── sessions.ts          # JSON sessions in $APPDATA
+│   │   └── sessions.ts          # JSON sessions in ~/Documents/TypingPool Documents/
 │   ├── export/
-│   │   └── pdf.ts               # A4 PDF export via pdf-lib
-│   ├── types.ts
-│   ├── App.tsx
-│   └── App.css                  # Desk aesthetic + paper + platen styling
+│   │   └── pdf.ts               # A4 PDF export with ribbon colors + paper texture
+│   ├── types.ts                 # RibbonColor, PaperStock, Page (rows + colorRows), Session
+│   ├── App.tsx                  # Splash screen + view routing
+│   └── App.css                  # Desk aesthetic + paper + platen + accessibility
 ├── public/
 │   ├── fonts/
 │   │   └── SpecialElite-Regular.ttf
-│   └── sounds/                  # 8 TappyType samples (tap/space/return/dink/chime/ping/roll_up/roll_down)
+│   ├── sounds/                  # 8 TappyType samples
+│   ├── paper/                   # 10 paper stock textures (JPG)
+│   └── splash.png               # Launch screen
 └── src-tauri/                   # Rust wrapper with fs + dialog plugins
 ```
 
@@ -126,9 +133,11 @@ The samples are played verbatim — no remastering, no replacement. You are hear
 
 ## Attribution
 
-**Sounds** © 1995 Colin Klipsch, distributed as freeware in TappyType 2.x. Preserved at [Macintosh Garden](https://macintoshgarden.org/apps/tappytype).
+**Sounds** -- 1995 Colin Klipsch, distributed as freeware in TappyType 2.x. Preserved at [Macintosh Garden](https://macintoshgarden.org/apps/tappytype).
 
 **Font** — [Special Elite](https://fonts.google.com/specimen/Special+Elite) by Brian J. Bonislawsky / Astigmatic. Licensed under SIL Open Font License 1.1.
+
+**Paper textures** — sourced and converted for this project.
 
 **Inspiration** — [Hanx Writer](https://apps.apple.com/us/app/hanx-writer/id885697193) by Hitcents / Tom Hanks (iPad, 2014) for the "typewriter as focused writing app" concept.
 

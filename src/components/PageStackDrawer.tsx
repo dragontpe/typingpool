@@ -1,13 +1,14 @@
 import { useState } from "react";
-import type { Page } from "../types";
+import type { Page, PaperStockId } from "../types";
 import { PageView } from "./PageView";
 
 type Props = {
   pages: Page[];
   onClose: () => void;
+  paperStock?: PaperStockId;
 };
 
-export function PageStackDrawer({ pages, onClose }: Props) {
+export function PageStackDrawer({ pages, onClose, paperStock }: Props) {
   const [focused, setFocused] = useState<number | null>(null);
 
   if (pages.length === 0) {
@@ -43,7 +44,7 @@ export function PageStackDrawer({ pages, onClose }: Props) {
             style={{ zIndex: pages.length - i }}
           >
             <div className="stack-page-label">Page {i + 1}</div>
-            <PageView page={p} pageNumber={i + 1} isCompleted />
+            <PageView page={p} pageNumber={i + 1} isCompleted paperStock={paperStock} />
           </div>
         ))}
       </div>

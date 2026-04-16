@@ -1,8 +1,10 @@
 import { COLS, ROWS, BELL_COL } from "../types";
-import type { Page, Cursor } from "../types";
+import type { Page, Cursor, RibbonColor } from "../types";
+
+const COLOR_EMPTY = " ";
 
 export function emptyPage(): Page {
-  return { rows: [""] };
+  return { rows: [""], colorRows: [""] };
 }
 
 export type AdvanceResult = {
@@ -21,32 +23,48 @@ export type AdvanceEvent =
   | { kind: "dink" }
   | { kind: "page-complete" };
 
-function padTo(s: string, len: number): string {
-  if (s.length >= len) return s;
-  return s + " ".repeat(len - s.length);
+function writeAt(row: string, col: number, ch: string, pad: string): string {
+  const padded = row.length >= col ? row : row + pad.repeat(col - row.length);
+  return padded.substring(0, col) + ch + padded.substring(col + 1);
+}
+
+function eraseAt(row: string, col: number): string {
+  if (col < 0 || col >= row.length) return row;
+  return row.substring(0, col) + row.substring(col + 1);
+}
+
+function ensureColorRows(page: Page): string[] {
+  const cr = page.colorRows ? page.colorRows.slice() : [];
+  while (cr.length < page.rows.length) cr.push("");
+  return cr;
+}
+
+function colorTag(color: RibbonColor | undefined): string {
+  return color === "red" ? "r" : "k";
 }
 
 export function insertChar(
   page: Page,
   cursor: Cursor,
-  ch: string
+  ch: string,
+  color: RibbonColor = "black"
 ): AdvanceResult {
   const events: AdvanceEvent[] = [];
   const rows = page.rows.slice();
+  const colorRows = ensureColorRows(page);
   let { row, col } = cursor;
 
-  // Ensure the current row exists
+  // Ensure the current row exists in both buffers
   while (rows.length <= row) rows.push("");
+  while (colorRows.length <= row) colorRows.push("");
 
-  // Get current row (pad to column width so we can write anywhere)
-  let current = rows[row];
-  if (col > current.length) current = padTo(current, col);
+  // Write char + matching color tag at col
+  rows[row] = writeAt(rows[row] ?? "", col, ch, " ");
+  colorRows[row] = writeAt(colorRows[row] ?? "", col, colorTag(color), COLOR_EMPTY);
 
-  // Insert/overwrite the character at col
-  current = current.substring(0, col) + ch + current.substring(col + 1);
-  // Soft-mode: no visual "strike-over"; truncate to COLS just in case
-  if (current.length > COLS) current = current.substring(0, COLS);
-  rows[row] = current;
+  // Soft-mode: truncate to COLS just in case
+  if (rows[row].length > COLS) rows[row] = rows[row].substring(0, COLS);
+  if (colorRows[row].length > COLS) colorRows[row] = colorRows[row].substring(0, COLS);
 
   col += 1;
 
@@ -68,7 +86,7 @@ export function insertChar(
   // Check for page complete
   if (row >= ROWS) {
     events.push({ kind: "page-complete" });
-    const completedPage: Page = { rows };
+    const completedPage: Page = { rows, colorRows };
     const newPage = emptyPage();
     return {
       page: newPage,
@@ -80,7 +98,7 @@ export function insertChar(
   }
 
   return {
-    page: { rows },
+    page: { rows, colorRows },
     cursor: { row, col },
     events,
   };
@@ -89,16 +107,18 @@ export function insertChar(
 export function newLine(page: Page, cursor: Cursor): AdvanceResult {
   const events: AdvanceEvent[] = [{ kind: "return" }];
   const rows = page.rows.slice();
+  const colorRows = ensureColorRows(page);
   let { row } = cursor;
 
   row += 1;
 
-  // Ensure rows exist
+  // Ensure rows exist in both buffers
   while (rows.length <= row && row < ROWS) rows.push("");
+  while (colorRows.length <= row && row < ROWS) colorRows.push("");
 
   if (row >= ROWS) {
     events.push({ kind: "page-complete" });
-    const completedPage: Page = { rows };
+    const completedPage: Page = { rows, colorRows };
     const newPage = emptyPage();
     return {
       page: newPage,
@@ -110,7 +130,7 @@ export function newLine(page: Page, cursor: Cursor): AdvanceResult {
   }
 
   return {
-    page: { rows },
+    page: { rows, colorRows },
     cursor: { row, col: 0 },
     events,
   };
@@ -119,13 +139,13 @@ export function newLine(page: Page, cursor: Cursor): AdvanceResult {
 export function backspace(page: Page, cursor: Cursor): AdvanceResult {
   const events: AdvanceEvent[] = [];
   const rows = page.rows.slice();
+  const colorRows = ensureColorRows(page);
   let { row, col } = cursor;
 
   if (col > 0) {
     // Erase char before cursor in current row
-    const current = rows[row] ?? "";
-    // Drop the char at col-1 but preserve anything to the right (soft mode)
-    rows[row] = current.substring(0, col - 1) + current.substring(col);
+    rows[row] = eraseAt(rows[row] ?? "", col - 1);
+    colorRows[row] = eraseAt(colorRows[row] ?? "", col - 1);
     col -= 1;
     events.push({ kind: "dink" });
   } else if (row > 0) {
@@ -138,7 +158,7 @@ export function backspace(page: Page, cursor: Cursor): AdvanceResult {
   }
 
   return {
-    page: { rows },
+    page: { rows, colorRows },
     cursor: { row, col },
     events,
   };

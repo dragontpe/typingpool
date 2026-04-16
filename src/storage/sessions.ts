@@ -10,33 +10,33 @@ import {
 import type { Session, SessionSummary } from "../types";
 import { emptyPage, countWords } from "../engine/typewriter";
 
-const SESSIONS_DIR = "sessions";
+const DOCS_DIR = "TypingPool Documents";
 
 async function ensureDir() {
-  if (!(await exists(SESSIONS_DIR, { baseDir: BaseDirectory.AppData }))) {
-    await mkdir(SESSIONS_DIR, {
-      baseDir: BaseDirectory.AppData,
+  if (!(await exists(DOCS_DIR, { baseDir: BaseDirectory.Document }))) {
+    await mkdir(DOCS_DIR, {
+      baseDir: BaseDirectory.Document,
       recursive: true,
     });
   }
 }
 
 function filenameFor(id: string): string {
-  return `${SESSIONS_DIR}/${id}.json`;
+  return `${DOCS_DIR}/${id}.json`;
 }
 
 export async function listSessions(): Promise<SessionSummary[]> {
   await ensureDir();
   try {
-    const entries = await readDir(SESSIONS_DIR, {
-      baseDir: BaseDirectory.AppData,
+    const entries = await readDir(DOCS_DIR, {
+      baseDir: BaseDirectory.Document,
     });
     const summaries: SessionSummary[] = [];
     for (const entry of entries) {
       if (!entry.name?.endsWith(".json")) continue;
       try {
-        const raw = await readTextFile(`${SESSIONS_DIR}/${entry.name}`, {
-          baseDir: BaseDirectory.AppData,
+        const raw = await readTextFile(`${DOCS_DIR}/${entry.name}`, {
+          baseDir: BaseDirectory.Document,
         });
         const s: Session = JSON.parse(raw);
         const wc =
@@ -64,7 +64,7 @@ export async function listSessions(): Promise<SessionSummary[]> {
 export async function loadSession(id: string): Promise<Session | null> {
   try {
     const raw = await readTextFile(filenameFor(id), {
-      baseDir: BaseDirectory.AppData,
+      baseDir: BaseDirectory.Document,
     });
     return JSON.parse(raw);
   } catch {
@@ -79,13 +79,13 @@ export async function saveSession(session: Session): Promise<void> {
     session.completedPages.reduce((n, p) => n + countWords(p), 0) +
     countWords(session.currentPage);
   await writeTextFile(filenameFor(session.id), JSON.stringify(session), {
-    baseDir: BaseDirectory.AppData,
+    baseDir: BaseDirectory.Document,
   });
 }
 
 export async function deleteSession(id: string): Promise<void> {
   try {
-    await remove(filenameFor(id), { baseDir: BaseDirectory.AppData });
+    await remove(filenameFor(id), { baseDir: BaseDirectory.Document });
   } catch {
     // ignore
   }
@@ -102,5 +102,7 @@ export function newSession(name: string): Session {
     completedPages: [],
     currentPage: emptyPage(),
     cursor: { row: 0, col: 0 },
+    ribbonColor: "black",
+    paperStock: "plain",
   };
 }

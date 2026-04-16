@@ -5,7 +5,7 @@
 @font-face {
   font-family: "SpecialElite";
   src: url("/fonts/SpecialElite-Regular.ttf") format("truetype");
-  font-display: block;
+  font-display: swap;
 }
 
 * {
@@ -33,6 +33,7 @@
   /* Ink */
   --ink: #241e18;
   --ink-faded: rgba(36, 30, 24, 0.72);
+  --ink-red: #8f2a27;
   --pencil: #6b5d4a;
 
   /* UI accent */
@@ -56,6 +57,37 @@ html, body, #root {
 body {
   background: var(--desk-bg);
 }
+
+/* ============================================================
+   Splash screen
+   ============================================================ */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.6s ease-out;
+  z-index: 999;
+}
+
+.splash.splash-fade {
+  opacity: 0;
+}
+
+.splash-img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* ============================================================
+   App shell
+   ============================================================ */
 
 .app {
   width: 100vw;
@@ -101,6 +133,21 @@ kbd {
   border-radius: 4px;
   transition: background 0.1s, color 0.1s;
   letter-spacing: 0.02em;
+}
+
+.btn-primary:focus-visible,
+.btn-ghost:focus-visible,
+.btn-link:focus-visible,
+.session-open:focus-visible,
+.session-delete:focus-visible,
+.icon-btn:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+.launcher-new input:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 1px;
 }
 
 .btn-primary {
@@ -210,7 +257,7 @@ kbd {
 }
 
 .launcher-list h2 .count {
-  color: #888;
+  color: #b0a898;
   font-size: 13px;
   font-family: inherit;
   letter-spacing: 0;
@@ -246,7 +293,7 @@ kbd {
 }
 
 .empty {
-  color: #888;
+  color: #b0a898;
   font-style: italic;
   padding: 16px 0;
   text-align: center;
@@ -296,7 +343,7 @@ kbd {
 
 .session-meta {
   font-size: 11px;
-  color: #999;
+  color: #b0a898;
   font-family: "SpecialElite", monospace;
   letter-spacing: 0.02em;
 }
@@ -304,17 +351,66 @@ kbd {
 .session-delete {
   background: transparent;
   border: 1px solid transparent;
-  color: #666;
-  font-size: 20px;
-  width: 30px;
+  color: #8a8278;
   cursor: pointer;
   border-radius: 4px;
   transition: all 0.1s;
+  width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.session-delete svg {
+  width: 16px;
+  height: 16px;
 }
 
 .session-delete:hover {
   background: rgba(200, 50, 50, 0.2);
   color: #f88;
+}
+
+.session-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+}
+
+.session-confirm-label {
+  font-size: 11px;
+  color: #b0a898;
+  font-family: "SpecialElite", monospace;
+  padding-right: 4px;
+}
+
+.session-confirm-yes,
+.session-confirm-no {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ddd;
+  font-family: inherit;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  min-height: 32px;
+}
+
+.session-confirm-yes {
+  color: #f88;
+  border-color: rgba(200, 50, 50, 0.4);
+}
+
+.session-confirm-yes:hover {
+  background: rgba(200, 50, 50, 0.25);
+}
+
+.session-confirm-no:hover {
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .launcher-footer {
@@ -370,9 +466,32 @@ kbd {
   gap: 6px;
 }
 
+.volume-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  min-height: 32px;
+}
+
+.volume-wrap svg {
+  width: 16px;
+  height: 16px;
+  color: #b0a898;
+  flex-shrink: 0;
+}
+
 .volume-slider {
-  width: 80px;
+  width: 120px;
+  height: 22px;
   accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.volume-slider:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 /* Stage — the carriage + paper area */
@@ -520,6 +639,10 @@ kbd {
   display: inline;
 }
 
+.ink-red {
+  color: var(--ink-red);
+}
+
 .paper-pagenum {
   position: absolute;
   bottom: 14px;
@@ -560,7 +683,7 @@ kbd {
   padding: 6px 16px;
   font-family: "SpecialElite", monospace;
   font-size: 11px;
-  color: #888;
+  color: #b0a898;
   background: rgba(0, 0, 0, 0.3);
   border-top: 1px solid rgba(0, 0, 0, 0.4);
   flex-shrink: 0;
@@ -614,7 +737,7 @@ kbd {
 
 .stack-empty {
   padding: 24px;
-  color: #888;
+  color: #b0a898;
   font-style: italic;
   text-align: center;
   font-size: 13px;
@@ -741,15 +864,297 @@ kbd {
 .about-credits {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   padding-top: 20px;
-  color: #999;
+  color: #b0a898;
 }
 
 .small {
   font-size: 11px !important;
-  color: #888 !important;
+  color: #b0a898 !important;
 }
 
 .about-footer {
   margin-top: 24px;
   text-align: center;
+}
+
+/* ============================================================
+   Icons and icon-buttons
+   ============================================================ */
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--brass);
+}
+
+.brand-logo svg {
+  width: 36px;
+  height: 36px;
+}
+
+.icon-btn {
+  background: transparent;
+  border: 1px solid #555;
+  color: #ddd;
+  cursor: pointer;
+  border-radius: 4px;
+  width: 36px;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
+}
+
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.icon-btn.off {
+  color: #8a8278;
+  border-color: #3a3a3a;
+}
+
+/* ============================================================
+   Saved indicator
+   ============================================================ */
+
+.saved-indicator {
+  font-family: "SpecialElite", monospace;
+  font-size: 11px;
+  color: var(--brass);
+  letter-spacing: 0.04em;
+  padding: 0 8px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.saved-indicator.visible {
+  opacity: 0.9;
+}
+
+/* ============================================================
+   Shortcuts popover
+   ============================================================ */
+
+.shortcuts-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.shortcuts-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 240px;
+  background: rgba(20, 15, 12, 0.98);
+  border: 1px solid rgba(200, 166, 97, 0.35);
+  border-radius: 4px;
+  padding: 12px 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  z-index: 20;
+}
+
+.shortcuts-panel h4 {
+  font-family: "SpecialElite", serif;
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--brass);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.shortcuts-panel dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  font-size: 12px;
+  color: #ddd;
+}
+
+.shortcuts-panel dt {
+  font-family: "SpecialElite", monospace;
+  color: var(--brass);
+  letter-spacing: 0.05em;
+}
+
+.shortcuts-panel dd {
+  color: #ccc;
+}
+
+/* ============================================================
+   Paper stock picker
+   ============================================================ */
+
+.paper-picker-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.paper-picker-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 200px;
+  background: rgba(20, 15, 12, 0.98);
+  border: 1px solid rgba(200, 166, 97, 0.35);
+  border-radius: 4px;
+  padding: 12px 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  z-index: 20;
+}
+
+.paper-picker-panel h4 {
+  font-family: "SpecialElite", serif;
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--brass);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.paper-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.paper-swatch {
+  width: 32px;
+  height: 40px;
+  border: 2px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: border-color 0.12s, transform 0.12s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.paper-swatch:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: scale(1.08);
+}
+
+.paper-swatch.active {
+  border-color: var(--brass);
+  box-shadow: 0 0 0 1px var(--brass),
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.paper-swatch:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   Ribbon toggle — two-dot lever (black / red)
+   ============================================================ */
+
+.ribbon-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid #3a3a3a;
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+
+.ribbon-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background 0.12s;
+}
+
+.ribbon-dot:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.ribbon-dot:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+.ribbon-dot .swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  opacity: 0.35;
+  transition: opacity 0.12s, box-shadow 0.12s, transform 0.12s;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+
+.ribbon-dot.black .swatch {
+  background: #1a1411;
+}
+
+.ribbon-dot.red .swatch {
+  background: var(--ink-red);
+}
+
+.ribbon-dot.active .swatch {
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+.ribbon-dot.black.active .swatch {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.ribbon-dot.red.active .swatch {
+  box-shadow: 0 0 6px rgba(143, 42, 39, 0.7),
+    0 0 0 1px rgba(143, 42, 39, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .cursor {
+    animation: none !important;
+    opacity: 1;
+  }
+
+  .carriage.page-flip {
+    animation: none !important;
+  }
+
+  .stack-drawer {
+    animation: none !important;
+  }
 }

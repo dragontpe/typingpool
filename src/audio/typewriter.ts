@@ -65,6 +65,11 @@ export function play(name: SoundName, pitchCents = 0, gain = 1.0) {
   const buf = buffers[name];
   if (!buf || !ctx || !masterGainNode) return;
 
+  // macOS WKWebView leaves the AudioContext suspended until a user gesture.
+  // Calling resume() from inside a keydown handler (which is how play() fires)
+  // counts as a gesture, so this unsticks the context on first keypress.
+  if (ctx.state === "suspended") ctx.resume();
+
   const src = ctx.createBufferSource();
   src.buffer = buf;
   src.playbackRate.value = Math.pow(2, pitchCents / 1200);
