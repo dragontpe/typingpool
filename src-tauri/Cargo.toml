@@ -1,6 +1,6 @@
 [package]
 name = "typingpool"
-version = "0.2.1"
+version = "0.3.0"
 description = "TypingPool — a digital typewriter for first drafts"
 authors = ["Frank de Kock"]
 edition = "2021"

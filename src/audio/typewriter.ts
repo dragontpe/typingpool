@@ -101,7 +101,9 @@ export function dink() {
 }
 
 export function bell() {
-  play("chime");
+  // Slight delay so the chime rings *after* the keystroke tap rather than
+  // underneath it, and louder so it cuts through.
+  setTimeout(() => play("chime", 0, 1.8), 70);
 }
 
 export function rollUp() {

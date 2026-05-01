@@ -53,7 +53,20 @@ export function insertChar(
   const events: AdvanceEvent[] = [];
   const rows = page.rows.slice();
   const colorRows = ensureColorRows(page);
-  let { row, col } = cursor;
+  const { row, col: startCol } = cursor;
+  let col = startCol;
+
+  // Hard right-margin stop — like a real typewriter carriage.
+  // The cursor cannot advance past COLS; user must press Return to continue.
+  // Ring the bell each time they bonk against the margin.
+  if (col >= COLS) {
+    events.push({ kind: "bell" });
+    return {
+      page: { rows, colorRows },
+      cursor: { row, col },
+      events,
+    };
+  }
 
   // Ensure the current row exists in both buffers
   while (rows.length <= row) rows.push("");
@@ -69,15 +82,9 @@ export function insertChar(
 
   col += 1;
 
-  // Ring the bell when crossing BELL_COL
-  if (cursor.col < BELL_COL && col === BELL_COL) {
+  // Ring the bell when crossing BELL_COL (warning bell, before margin)
+  if (startCol < BELL_COL && col === BELL_COL) {
     events.push({ kind: "bell" });
-  }
-
-  // Hard wrap at COLS
-  if (col >= COLS) {
-    col = 0;
-    row += 1;
   }
 
   // Sound for the character typed

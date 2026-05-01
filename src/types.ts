@@ -54,6 +54,8 @@ export type Session = {
   paperStock?: PaperStockId;
   // Line spacing lever (1 / 1.5 / 2). Missing = 1 for back-compat.
   lineSpacing?: LineSpacing;
+  // Typewriter font id from src/fonts.ts. Missing = "special-elite".
+  fontId?: string;
 };
 
 export type View =

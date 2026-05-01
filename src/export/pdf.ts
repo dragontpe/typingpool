@@ -4,6 +4,7 @@ import { save } from "@tauri-apps/plugin-dialog";
 import { writeFile } from "@tauri-apps/plugin-fs";
 import { COLS, PAPER_STOCKS } from "../types";
 import type { Page, Session } from "../types";
+import { getFont as getTypewriterFont } from "../fonts";
 
 const A4_WIDTH_PT = 595.28; // 210mm @ 72dpi
 const A4_HEIGHT_PT = 841.89; // 297mm @ 72dpi
@@ -23,12 +24,11 @@ export async function exportSessionToPdf(session: Session): Promise<void> {
   const pdfDoc = await PDFDocument.create();
   pdfDoc.registerFontkit(fontkit);
 
-  // Load Special Elite from public assets
+  // Load the session's chosen typewriter font from public assets
+  const twFont = getTypewriterFont(session.fontId);
   let font;
   try {
-    const fontBytes = await fetch("/fonts/SpecialElite-Regular.ttf").then((r) =>
-      r.arrayBuffer()
-    );
+    const fontBytes = await fetch(twFont.file).then((r) => r.arrayBuffer());
     font = await pdfDoc.embedFont(fontBytes, { subset: true });
   } catch {
     font = await pdfDoc.embedFont(StandardFonts.Courier);

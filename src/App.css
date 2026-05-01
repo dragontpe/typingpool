@@ -8,6 +8,42 @@
   font-display: swap;
 }
 
+/* Polt typewriter fonts (CC0 public domain).
+   site.xavier.edu/polt/typewriters/ */
+@font-face { font-family: "Polt1914Woodstock"; src: url("/fonts/polt/1914Woodstock.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltByronMarkI"; src: url("/fonts/polt/ByronMarkI.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltByronMarkII"; src: url("/fonts/polt/ByronMarkII.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltCassandreClassic"; src: url("/fonts/polt/CassandreClassic.otf") format("opentype"); font-display: swap; }
+@font-face { font-family: "PoltCassandreGraphika"; src: url("/fonts/polt/CassandreGraphika.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltEsteem"; src: url("/fonts/polt/Esteem.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltFoxUnderstroke"; src: url("/fonts/polt/FoxUnderstroke.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltKent"; src: url("/fonts/polt/Kent.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltLucien"; src: url("/fonts/polt/Lucien.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltOliverPrintype"; src: url("/fonts/polt/OliverPrintype.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltOlympiaCongress"; src: url("/fonts/polt/OlympiaCongress.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltOlympiaScript"; src: url("/fonts/polt/OlympiaScript.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltPatrician"; src: url("/fonts/polt/Patrician.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltPatrician2"; src: url("/fonts/polt/Patrician2.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltRaRoItalic"; src: url("/fonts/polt/RaRoItalic.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltReinerGraphika"; src: url("/fonts/polt/ReinerGraphika.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltRemBlick"; src: url("/fonts/polt/Rem-Blick.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltRemingtonNoiseless"; src: url("/fonts/polt/RemingtonNoiseless.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltRoyalExecutive"; src: url("/fonts/polt/RoyalExecutive.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltRoyalQuietDeluxe"; src: url("/fonts/polt/RoyalQuietDeluxe.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltRoyalVogue"; src: url("/fonts/polt/RoyalVogue.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltSholesGlidden"; src: url("/fonts/polt/SholesGlidden.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltSilva"; src: url("/fonts/polt/Silva.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltSpencerianScript"; src: url("/fonts/polt/SpencerianScript.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltTestimonial"; src: url("/fonts/polt/Testimonial.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltUnderwoodQuietTab"; src: url("/fonts/polt/UnderwoodQuietTab.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltVenezia"; src: url("/fonts/polt/Venezia.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltVisOmatic"; src: url("/fonts/polt/VisOmatic.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "PoltVisomaticElectrite"; src: url("/fonts/polt/VisomaticElectrite.ttf") format("truetype"); font-display: swap; }
+
+:root {
+  --tw-font: "SpecialElite";
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -90,7 +126,7 @@ body {
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
-  font-family: "SpecialElite", serif;
+  font-family: var(--tw-font), serif;
   font-size: 11px;
   letter-spacing: 0.2em;
   color: rgba(255, 255, 255, 0.5);
@@ -139,7 +175,7 @@ kbd {
   background: #444;
   border: 1px solid #666;
   border-radius: 3px;
-  font-family: "SpecialElite", "Courier New", monospace;
+  font-family: var(--tw-font), "Courier New", monospace;
   font-size: 11px;
   color: #eee;
   box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.4);
@@ -250,7 +286,7 @@ kbd {
 }
 
 .launcher-header h1 {
-  font-family: "SpecialElite", serif;
+  font-family: var(--tw-font), serif;
   font-size: 42px;
   font-weight: 400;
   letter-spacing: 0.05em;
@@ -275,7 +311,7 @@ kbd {
 
 .launcher-new h2,
 .launcher-list h2 {
-  font-family: "SpecialElite", serif;
+  font-family: var(--tw-font), serif;
   font-weight: 400;
   font-size: 15px;
   letter-spacing: 0.08em;
@@ -372,7 +408,7 @@ kbd {
 .session-meta {
   font-size: 11px;
   color: #b0a898;
-  font-family: "SpecialElite", monospace;
+  font-family: var(--tw-font), monospace;
   letter-spacing: 0.02em;
 }
 
@@ -411,7 +447,7 @@ kbd {
 .session-confirm-label {
   font-size: 11px;
   color: #b0a898;
-  font-family: "SpecialElite", monospace;
+  font-family: var(--tw-font), monospace;
   padding-right: 4px;
 }
 
@@ -478,7 +514,7 @@ kbd {
 
 .session-title {
   flex: 1;
-  font-family: "SpecialElite", serif;
+  font-family: var(--tw-font), serif;
   font-size: 14px;
   letter-spacing: 0.04em;
   color: var(--brass);
@@ -537,7 +573,7 @@ kbd {
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: 720px;
+  max-width: 780px;
   width: 100%;
   transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
@@ -603,7 +639,7 @@ kbd {
 .paper {
   position: relative;
   width: 100%;
-  max-width: 680px;
+  max-width: 740px;
   /* A4 aspect ratio approximately */
   aspect-ratio: 210 / 297;
   background:
@@ -619,7 +655,7 @@ kbd {
     0 4px 16px rgba(0, 0, 0, 0.5),
     0 0 0 1px rgba(0, 0, 0, 0.1);
   padding: 60px 56px 50px;
-  font-family: "SpecialElite", "Courier New", monospace;
+  font-family: var(--tw-font), "Courier New", monospace;
   font-size: 15px;
   line-height: 24px;
   color: var(--ink);
@@ -680,7 +716,7 @@ kbd {
   text-align: center;
   font-size: 11px;
   color: var(--pencil);
-  font-family: "SpecialElite", monospace;
+  font-family: var(--tw-font), monospace;
 }
 
 /* Cursor — blinking ink bar */
@@ -710,7 +746,7 @@ kbd {
   display: flex;
   justify-content: space-between;
   padding: 6px 16px;
-  font-family: "SpecialElite", monospace;
+  font-family: var(--tw-font), monospace;
   font-size: 11px;
   color: #b0a898;
   background: rgba(0, 0, 0, 0.3);
@@ -756,7 +792,7 @@ kbd {
 }
 
 .stack-header h3 {
-  font-family: "SpecialElite", serif;
+  font-family: var(--tw-font), serif;
   font-weight: 400;
   font-size: 13px;
   letter-spacing: 0.08em;
@@ -811,7 +847,7 @@ kbd {
   background: var(--brass);
   color: #1a1411;
   padding: 2px 8px;
-  font-family: "SpecialElite", monospace;
+  font-family: var(--tw-font), monospace;
   font-size: 10px;
   letter-spacing: 0.05em;
   border-radius: 2px;
@@ -836,7 +872,7 @@ kbd {
 }
 
 .about-inner h1 {
-  font-family: "SpecialElite", serif;
+  font-family: var(--tw-font), serif;
   font-size: 36px;
   font-weight: 400;
   letter-spacing: 0.04em;
@@ -857,7 +893,7 @@ kbd {
 }
 
 .about-panel h3 {
-  font-family: "SpecialElite", serif;
+  font-family: var(--tw-font), serif;
   font-weight: 400;
   font-size: 14px;
   letter-spacing: 0.08em;
@@ -966,7 +1002,7 @@ kbd {
   border-radius: 8px;
   background: var(--brass);
   color: #1a1411;
-  font-family: "SpecialElite", monospace;
+  font-family: var(--tw-font), monospace;
   font-size: 10px;
   line-height: 16px;
   font-weight: 600;
@@ -983,7 +1019,7 @@ kbd {
    ============================================================ */
 
 .saved-indicator {
-  font-family: "SpecialElite", monospace;
+  font-family: var(--tw-font), monospace;
   font-size: 11px;
   color: var(--brass);
   letter-spacing: 0.04em;
@@ -1020,7 +1056,7 @@ kbd {
 }
 
 .shortcuts-panel h4 {
-  font-family: "SpecialElite", serif;
+  font-family: var(--tw-font), serif;
   font-weight: 400;
   font-size: 12px;
   letter-spacing: 0.08em;
@@ -1038,7 +1074,7 @@ kbd {
 }
 
 .shortcuts-panel dt {
-  font-family: "SpecialElite", monospace;
+  font-family: var(--tw-font), monospace;
   color: var(--brass);
   letter-spacing: 0.05em;
 }
@@ -1067,7 +1103,7 @@ kbd {
   background: transparent;
   border: none;
   color: #aaa;
-  font-family: "SpecialElite", monospace;
+  font-family: var(--tw-font), monospace;
   font-size: 12px;
   min-width: 28px;
   height: 26px;
@@ -1117,7 +1153,7 @@ kbd {
 }
 
 .paper-picker-panel h4 {
-  font-family: "SpecialElite", serif;
+  font-family: var(--tw-font), serif;
   font-weight: 400;
   font-size: 12px;
   letter-spacing: 0.08em;
@@ -1158,6 +1194,88 @@ kbd {
 .paper-swatch:focus-visible {
   outline: 2px solid var(--brass);
   outline-offset: 2px;
+}
+
+/* ============================================================
+   Font picker — list of typewriter typefaces, each rendered in its own face
+   ============================================================ */
+
+.font-picker-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.font-picker-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 320px;
+  max-height: 60vh;
+  overflow-y: auto;
+  background: rgba(20, 15, 12, 0.98);
+  border: 1px solid rgba(200, 166, 97, 0.35);
+  border-radius: 4px;
+  padding: 12px 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  z-index: 20;
+}
+
+.font-picker-panel h4 {
+  font-family: var(--tw-font), serif;
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--brass);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.font-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.font-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 6px 8px;
+  cursor: pointer;
+  text-align: left;
+  color: #d8c89a;
+  transition: background 0.1s, border-color 0.1s;
+}
+
+.font-row:hover {
+  background: rgba(200, 166, 97, 0.08);
+  border-color: rgba(200, 166, 97, 0.2);
+}
+
+.font-row.active {
+  background: rgba(200, 166, 97, 0.16);
+  border-color: var(--brass);
+  color: #f4e6b8;
+}
+
+.font-row-label {
+  font-size: 14px;
+  line-height: 1.1;
+}
+
+.font-row-sample {
+  font-size: 11px;
+  color: rgba(216, 200, 154, 0.65);
+  letter-spacing: 0.04em;
+}
+
+.font-row:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 1px;
 }
 
 /* ============================================================

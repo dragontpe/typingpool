@@ -2,9 +2,9 @@
 
 A digital typewriter for first drafts. No backspace police, no distractions, no cloud — just you, a sheet of A4, and the sound of mechanical keys from 1995.
 
-Built with **Tauri v2 + React + TypeScript + Web Audio API**. Sounds extracted from **TappyType 2.x** (Colin Klipsch, 1995). Font: **Special Elite** (Astigmatic, OFL).
+Built with **Tauri v2 + React + TypeScript + Web Audio API**. Sounds extracted from **TappyType 2.x** (Colin Klipsch, 1995). 27 typewriter fonts bundled — Special Elite plus 26 CC0 typefaces from [Richard Polt's collection](https://site.xavier.edu/polt/typewriters/tw-fonts.html).
 
-**[Download for macOS (Apple Silicon)](https://github.com/dragontpe/typingpool/releases/latest/download/TypingPool_0.2.1_aarch64.dmg)** | **[Download for macOS (Intel)](https://github.com/dragontpe/typingpool/releases/latest/download/TypingPool_0.2.1_x64.dmg)**
+**[Download for macOS (Apple Silicon)](https://github.com/dragontpe/typingpool/releases/latest/download/TypingPool_0.3.0_aarch64.dmg)** | **[Download for macOS (Intel)](https://github.com/dragontpe/typingpool/releases/latest/download/TypingPool_0.3.0_x64.dmg)**
 
 ![TypingPool](public/splash.png)
 
@@ -19,15 +19,16 @@ When you're done, export the whole session to PDF.
 ## Features
 
 - **Authentic 1995 keystroke audio** extracted straight from TappyType's Mac resource fork — 8 samples at 11 kHz, slightly crunchy, exactly as recorded 31 years ago
-- **Special Elite** typewriter font with the slightly uneven ink we're all here for
-- **A4 paper** with ruled lines, 75 columns x 55 rows per sheet
-- **Column-68 bell** — chime rings a few chars before the margin, just like a real platen
+- **27 typewriter fonts** — Special Elite plus 26 CC0 typefaces from Richard Polt's collection. Royal Quiet Deluxe, Underwood Quiet Tab, Remington Noiseless, Olympia Congress, 1914 Woodstock, the original 1874 Sholes & Glidden, plus scripts and electrics. Per-document font picker with live previews
+- **A4 paper** with ruled lines, 75 columns × 55 rows per sheet
+- **Hard right margin** — carriage stops at col 75, bell rings each time you bonk against it. Press Return to continue, just like a real typewriter
+- **Margin warning bell** at col 67 — rings 8 chars before the right margin, slightly delayed so it cuts through the keystroke tap
 - **Auto page-flip** — at row 56 the paper rolls out and joins your stack
 - **Black / Red ribbon toggle** — switch ink color mid-draft, just like flipping the lever on a real typewriter. Per-character color is preserved
 - **Line spacing lever** — 1, 1.5, or 2 — scales both the visual line height and rows-per-page, just like a real platen knob
 - **10 paper stocks** — plain, white, off-white, beige, yellow, orange, red, purple, blue, green, gray. Textures show on screen and embed in PDF exports
 - **Multi-session Pool** — name each draft, return to any of them, delete when done
-- **PDF export** via `pdf-lib` with Special Elite embedded, ribbon colors preserved, paper texture as full-bleed background
+- **PDF export** via `pdf-lib` with the document's chosen typewriter font embedded, ribbon colors preserved, paper texture as full-bleed background
 - **Autosave** every ~700ms with visible "Saved" timestamp, plus a manual save button
 - **Volume + mute controls** — because sometimes you write at 2am
 - **Splash screen** — vintage typing pool photograph on launch, dismissable by any key or click
@@ -56,7 +57,8 @@ Arrow keys, cursor navigation, home/end, tab, and modifier key combos are intent
 | Audio | Web Audio API with sampled WAVs |
 | PDF | [pdf-lib](https://pdf-lib.js.org/) + [@pdf-lib/fontkit](https://github.com/Hopding/fontkit) |
 | Storage | Tauri fs plugin (`~/Documents/TypingPool Documents/`) |
-| Font | [Special Elite](https://fonts.google.com/specimen/Special+Elite) (Google Fonts, OFL) |
+| Default font | [Special Elite](https://fonts.google.com/specimen/Special+Elite) (Google Fonts, OFL) |
+| Bundled fonts | [Richard Polt's typewriter font collection](https://site.xavier.edu/polt/typewriters/tw-fonts.html) — 26 typefaces, all CC0 |
 | Source audio | [TappyType 2.x](https://macintoshgarden.org/apps/tappytype) by Colin Klipsch (1995) |
 
 ## Getting Started
@@ -87,7 +89,7 @@ Intel:
 npm run tauri build -- --target x86_64-apple-darwin
 ```
 
-Output: `src-tauri/target/<target>/release/bundle/dmg/TypingPool_0.2.1_*.dmg`
+Output: `src-tauri/target/<target>/release/bundle/dmg/TypingPool_0.3.0_*.dmg`
 
 ## Project Structure
 
@@ -96,24 +98,26 @@ app/
 ├── src/
 │   ├── components/
 │   │   ├── Launcher.tsx         # Pool — session picker
-│   │   ├── Typewriter.tsx       # Typing view, ribbon toggle, paper picker, shortcuts
+│   │   ├── Typewriter.tsx       # Typing view, ribbon, paper picker, font picker, shortcuts
 │   │   ├── PageView.tsx         # Paper rendering + cursor + per-char color
 │   │   ├── PageStackDrawer.tsx  # Completed pages drawer
 │   │   └── About.tsx
 │   ├── engine/
-│   │   └── typewriter.ts        # Text buffer + parallel color buffer, line wrap, page break
+│   │   └── typewriter.ts        # Text buffer + color buffer, hard right margin, page break
 │   ├── audio/
 │   │   └── typewriter.ts        # Web Audio sample playback with pitch variation
 │   ├── storage/
 │   │   └── sessions.ts          # JSON sessions in ~/Documents/TypingPool Documents/
 │   ├── export/
 │   │   └── pdf.ts               # A4 PDF export with ribbon colors + paper texture
+│   ├── fonts.ts                 # Registry of all 27 typewriter fonts
 │   ├── types.ts                 # RibbonColor, PaperStock, Page (rows + colorRows), Session
 │   ├── App.tsx                  # Splash screen + view routing
 │   └── App.css                  # Desk aesthetic + paper + platen + accessibility
 ├── public/
 │   ├── fonts/
-│   │   └── SpecialElite-Regular.ttf
+│   │   ├── SpecialElite-Regular.ttf
+│   │   └── polt/                # 26 CC0 typewriter fonts (Polt collection)
 │   ├── sounds/                  # 8 TappyType samples
 │   ├── paper/                   # 10 paper stock textures (JPG)
 │   └── splash.png               # Launch screen
@@ -136,7 +140,9 @@ The samples are played verbatim — no remastering, no replacement. You are hear
 
 **Sounds** -- 1995 Colin Klipsch, distributed as freeware in TappyType 2.x. Preserved at [Macintosh Garden](https://macintoshgarden.org/apps/tappytype).
 
-**Font** — [Special Elite](https://fonts.google.com/specimen/Special+Elite) by Brian J. Bonislawsky / Astigmatic. Licensed under SIL Open Font License 1.1.
+**Default font** — [Special Elite](https://fonts.google.com/specimen/Special+Elite) by Brian J. Bonislawsky / Astigmatic. Licensed under SIL Open Font License 1.1.
+
+**Bundled fonts** — 26 typewriter typefaces from [Richard Polt's collection](https://site.xavier.edu/polt/typewriters/tw-fonts.html) at Xavier University, all released into the public domain (CC0). Includes 1914 Woodstock, Byron Mark I/II, Cassandre Classic/Graphika, Esteem, Fox Understroke, Kent, Lucien, Oliver Printype, Olympia Congress/Script, Patrician/Patrician 2, RaRo Italic, Reiner Graphika, Rem-Blick, Remington Noiseless, Royal Executive/Quiet Deluxe/Vogue, Sholes & Glidden, Silva, Spencerian Script, Testimonial, Underwood Quiet Tab, Venezia, VisOmatic, and Visomatic Electrite.
 
 **Paper textures** — sourced and converted for this project.
 

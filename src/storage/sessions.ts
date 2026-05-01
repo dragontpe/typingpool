@@ -105,5 +105,6 @@ export function newSession(name: string): Session {
     ribbonColor: "black",
     paperStock: "plain",
     lineSpacing: 1,
+    fontId: "special-elite",
   };
 }

@@ -25,6 +25,7 @@ import {
 import { exportSessionToPdf } from "../export/pdf";
 import { PageView } from "./PageView";
 import { PageStackDrawer } from "./PageStackDrawer";
+import { TYPEWRITER_FONTS, getFont, DEFAULT_FONT_ID } from "../fonts";
 
 type Props = {
   sessionId: string;
@@ -190,6 +191,65 @@ function PaperPicker({
   );
 }
 
+function FontIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 19l4-12h2l4 12" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M6.5 15h6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+      <path d="M16 19h4" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function FontPicker({
+  current,
+  onChange,
+  open,
+  onToggle,
+}: {
+  current: string;
+  onChange: (id: string) => void;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <div className="font-picker-wrap" onMouseDown={(e) => e.stopPropagation()}>
+      <button
+        className="icon-btn"
+        onClick={onToggle}
+        title="Typewriter font"
+        aria-label="Typewriter font"
+        aria-expanded={open}
+      >
+        <FontIcon />
+      </button>
+      {open && (
+        <div className="font-picker-panel" role="dialog" aria-label="Typewriter font">
+          <h4>Typewriter Font</h4>
+          <div className="font-list">
+            {TYPEWRITER_FONTS.map((f) => (
+              <button
+                key={f.id}
+                className={`font-row ${current === f.id ? "active" : ""}`}
+                onClick={() => onChange(f.id)}
+                title={f.description}
+                aria-pressed={current === f.id}
+              >
+                <span className="font-row-label" style={{ fontFamily: `"${f.family}", monospace` }}>
+                  {f.label}
+                </span>
+                <span className="font-row-sample" style={{ fontFamily: `"${f.family}", monospace` }}>
+                  AaBbCc 0123
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function LineSpacingToggle({
   spacing,
   onChange,
@@ -297,6 +357,7 @@ export function Typewriter({ sessionId, onExit }: Props) {
   const [savedFlash, setSavedFlash] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showPaperPicker, setShowPaperPicker] = useState(false);
+  const [showFontPicker, setShowFontPicker] = useState(false);
   const saveTimerRef = useRef<number | null>(null);
   const flashTimerRef = useRef<number | null>(null);
   const animatingPageFlipRef = useRef(false);
@@ -314,6 +375,17 @@ export function Typewriter({ sessionId, onExit }: Props) {
       setVol(getVolume());
     })();
   }, [sessionId]);
+
+  // Apply chosen typewriter font via CSS variable. Resets to Special Elite on
+  // unmount so the launcher and other views aren't affected.
+  useEffect(() => {
+    const fontId = session?.fontId ?? DEFAULT_FONT_ID;
+    const font = getFont(fontId);
+    document.documentElement.style.setProperty("--tw-font", `"${font.family}"`);
+    return () => {
+      document.documentElement.style.setProperty("--tw-font", `"SpecialElite"`);
+    };
+  }, [session?.fontId]);
 
   // Debounced autosave whenever session changes
   useEffect(() => {
@@ -455,14 +527,15 @@ export function Typewriter({ sessionId, onExit }: Props) {
 
   // Close popovers on outside click
   useEffect(() => {
-    if (!showShortcuts && !showPaperPicker) return;
+    if (!showShortcuts && !showPaperPicker && !showFontPicker) return;
     const onDocClick = () => {
       setShowShortcuts(false);
       setShowPaperPicker(false);
+      setShowFontPicker(false);
     };
     window.addEventListener("mousedown", onDocClick);
     return () => window.removeEventListener("mousedown", onDocClick);
-  }, [showShortcuts, showPaperPicker]);
+  }, [showShortcuts, showPaperPicker, showFontPicker]);
 
   const doSave = useCallback(async () => {
     if (!session) return;
@@ -554,6 +627,20 @@ export function Typewriter({ sessionId, onExit }: Props) {
             onToggle={() => {
               setShowPaperPicker((v) => !v);
               setShowShortcuts(false);
+              setShowFontPicker(false);
+            }}
+          />
+          <FontPicker
+            current={session.fontId ?? DEFAULT_FONT_ID}
+            onChange={(id) => {
+              setSession((prev) => (prev ? { ...prev, fontId: id } : prev));
+              setShowFontPicker(false);
+            }}
+            open={showFontPicker}
+            onToggle={() => {
+              setShowFontPicker((v) => !v);
+              setShowShortcuts(false);
+              setShowPaperPicker(false);
             }}
           />
           <button
@@ -594,6 +681,7 @@ export function Typewriter({ sessionId, onExit }: Props) {
               onClick={() => {
                 setShowShortcuts((v) => !v);
                 setShowPaperPicker(false);
+                setShowFontPicker(false);
               }}
               title="Keyboard shortcuts"
               aria-label="Keyboard shortcuts"
